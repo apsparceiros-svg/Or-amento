@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Residência padrão médio – investimento | APS PARCEIROS — Orçamento PRO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f4f0;--sidebar:#eceae3;--surface:#ffffff;--surface2:#f0eee8;--input:#faf9f6;
+  --line:#dcd8ce;--line2:#e7e4dc;--text:#17191c;--text2:#585f66;--muted:#767e85;
+  --gold:#8c6639;--goldSoft:rgba(140,102,57,.12);
+  --green:#15803d;--red:#b91c1c;--amber:#b45309;--blue:#1d4ed8;
+  --radius:14px;
+}
+html.dark{
+  --bg:#101214;--sidebar:#0b0d0f;--surface:#171b1e;--surface2:#1e2327;--input:#111518;
+  --line:#2a3136;--line2:#22282c;--text:#f2f0eb;--text2:#b4babd;--muted:#7f888d;
+  --gold:#d3b28d;--goldSoft:rgba(211,178,141,.12);
+  --green:#6fc59a;--red:#e18a83;--amber:#e2a76f;--blue:#8fb8d8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 'DM Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand strong{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+.mono,.money{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:256px;background:var(--sidebar);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;z-index:20}
+.brand{padding:4px 10px 18px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+.brand strong{display:block;color:var(--gold);font-size:18px;letter-spacing:.12em}
+.brand span{color:var(--muted);font-size:11px;letter-spacing:.1em}
+.nav{display:grid;gap:4px}
+.nav button{background:transparent;border:0;color:var(--text2);text-align:left;padding:10px 12px;border-radius:10px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:500;white-space:nowrap}
+.nav button:hover{background:var(--surface2);color:var(--text)}
+.nav button.active{background:var(--goldSoft);color:var(--gold)}
+.sidefoot{margin-top:auto;border-top:1px solid var(--line2);padding:12px 10px 0;font-size:11px;color:var(--muted)}
+.main{margin-left:256px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 28px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.crumb{font-size:11px;color:var(--muted)}
+.crumb span{color:var(--gold)}
+.topbar h1{margin:2px 0 0;font-size:20px;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:9px;padding:8px 13px;font-size:12px;font-weight:500;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+.btn.gold{background:var(--gold);color:#151515;border-color:var(--gold);font-weight:700}
+.btn.small{padding:5px 9px;font-size:11px}
+.btn.danger{border-color:rgba(225,138,131,.4);background:rgba(225,138,131,.1);color:var(--red)}
+.container{max-width:1540px;margin:0 auto;padding:22px 28px 50px}
+.content{display:none}
+.content.active{display:block}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.cols{grid-template-columns:1.25fr .85fr}
+.two{grid-template-columns:1fr 1fr}
+.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2,.card h3{margin:0 0 6px;font-size:15px;font-weight:600}
+.sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+.kpi-label{font-size:12px;color:var(--muted);font-weight:500}
+.kpi-value{font-size:23px;font-weight:700;margin:8px 0 4px;color:var(--gold)}
+.kpi-sub{font-size:11px;color:var(--text2)}
+.good{color:var(--green)!important}
+.bad{color:var(--red)!important}
+.warn{color:var(--amber)!important}
+.notice{border:1px solid var(--line);background:var(--surface2);border-radius:11px;padding:12px 14px;font-size:12px;color:var(--text2);margin:14px 0;line-height:1.5}
+.notice.warning{border-color:rgba(217,154,97,.35);background:rgba(217,154,97,.08);color:var(--text)}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fields.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fields.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fields.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.field input,.field select,.filter{width:100%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;min-width:0}
+.field input:focus,.field select:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.sumline{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:13px}
+.sumline:last-child{border-bottom:0}
+.big-total{font-size:19px;color:var(--gold);font-weight:700}
+.barrow{margin:11px 0}
+.barrow-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:4px}
+.track{height:9px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.fill{height:100%;background:var(--gold);border-radius:99px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{background:var(--input);border:1px solid var(--line);color:var(--text2);padding:6px 10px;border-radius:8px;font-size:12px}
+.tabs button.active{border-color:var(--gold);background:var(--goldSoft);color:var(--gold);font-weight:600}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line2);text-align:left;font-size:12px;white-space:nowrap}
+th{font-size:11px;font-weight:600;color:var(--muted);background:var(--surface2)}
+td input,td select{background:var(--input);border:1px solid var(--line);color:var(--text);padding:5px 7px;border-radius:6px;font-size:12px}
+td input[type=number]{width:86px;text-align:right}
+.total-row td{font-weight:700;background:var(--surface2)}
+.right{text-align:right}
+.center{text-align:center}
+.login-overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.login-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:28px;max-width:420px;width:100%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal.show{display:flex}
+.modalbox{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:560px;width:100%}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:11px 16px;font-size:12px;box-shadow:0 12px 28px rgba(0,0,0,.35);display:none}
+.toast.show{display:block}
+.footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line2);font-size:11px;color:var(--muted)}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.fields,.fields.five{grid-template-columns:repeat(2,1fr)}.cols,.two,.three{grid-template-columns:1fr}}
+@media(max-width:820px){.sidebar{position:static;width:auto;padding:12px}.nav{display:flex;overflow:auto}.sidefoot{display:none}.main{margin-left:0}.container{padding:16px}.topbar{padding:14px 16px}.kpis,.fields,.fields.five,.fields.three,.fields.two{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4 portrait;margin:14mm 12mm}
+  body{background:#fff!important;color:#111!important;font-size:10px}
+  .sidebar,.topbar,.no-print,.tabs,.btn,.login-overlay{display:none!important}
+  .main{margin-left:0!important}
+  .container{padding:0!important}
+  .content{display:block!important;margin-bottom:18px}
+  .card,.tablewrap{border:1px solid #ccc!important;background:#fff!important;box-shadow:none!important;break-inside:avoid}
+  th{background:#f3f4f6!important;color:#333!important}
+  td,th{color:#111!important;border-color:#ddd!important;font-size:9px!important;padding:5px!important}
+  table{min-width:0!important}
+}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-overlay">
+  <div class="login-box">
+    <div style="text-align:center;margin-bottom:20px">
+      <h2 style="color:var(--gold);font-size:20px;margin:0;letter-spacing:.08em">APS PARCEIROS</h2>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">Engenharia · Orçamento Pro & Viabilidade</div>
+    </div>
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div id="loginError" style="display:none;background:rgba(225,138,131,.1);border:1px solid rgba(225,138,131,.4);color:var(--red);padding:10px;border-radius:8px;font-size:12px;margin-bottom:12px"></div>
+      <div style="margin-bottom:12px">
+        <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">Usuário</label>
+        <input id="loginUser" type="text" autocomplete="username" placeholder="Digite seu usuário" required style="width:100%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px">
+      </div>
+      <div style="margin-bottom:16px">
+        <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">Senha</label>
+        <input id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" required style="width:100%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px">
+      </div>
+      <button type="submit" style="width:100%;background:var(--gold);color:#151515;border:0;border-radius:9px;padding:10px;font-weight:700;font-size:13px">Entrar no Sistema</button>
+    </form>
+  </div>
+</div>
+
+<div class="app" id="appMain" style="display:none">
+<aside class="sidebar">
+  <div class="brand"><strong>APS PARCEIROS</strong><span>Engenharia · Orçamento Pro</span></div>
+  <nav class="nav" id="nav">
+    <button type="button" class="active" data-tab="dashboard">Dashboard</button>
+    <button type="button" data-tab="orcamento">Orçamento analítico</button>
+    <button type="button" data-tab="curva-abc">Curva ABC</button>
+    <button type="button" data-tab="cronograma">Cronograma físico-financeiro</button>
+    <button type="button" data-tab="resumo">Resumo do empreendimento</button>
+    <button type="button" data-tab="bdi">BDI e custos indiretos</button>
+    <button type="button" data-tab="viabilidade">Viabilidade e vendas</button>
+    <button type="button" data-tab="parametros">Parâmetros e preços</button>
+  </nav>
+  <div class="sidefoot" id="sideProject">Versão offline · index.html</div>
+</aside>
+
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="crumb"><span id="crumbProject">Projeto</span> / <span id="crumbTab">Visão geral do empreendimento</span></div>
+      <h1 id="pageTitle">Visão geral do empreendimento</h1>
+    </div>
+    <div class="actions">
+      <span id="userNameBadge" style="font-size:12px;color:var(--muted);margin-right:4px"></span>
+      <button type="button" class="btn" onclick="toggleTheme()">Tema Claro / Escuro</button>
+      <button type="button" class="btn" onclick="exportJSON()">Exportar JSON</button>
+      <button type="button" class="btn" onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <button type="button" class="btn" onclick="window.print()">Imprimir / PDF</button>
+      <button type="button" class="btn gold" onclick="saveData(true)">Salvar projeto</button>
+      <button type="button" class="btn danger" onclick="handleLogout()">Sair</button>
+      <input id="importFile" type="file" accept=".json" hidden onchange="importJSON(event)">
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="content active" id="dashboard">
+      <div class="grid kpis">
+        <div class="card"><div class="kpi-label">Custo direto estimado</div><div class="kpi-value money" id="kDirect">R$ 0,00</div><div class="kpi-sub">Materiais · Mão de obra · Equipamentos</div></div>
+        <div class="card"><div class="kpi-label">Custo da obra com BDI</div><div class="kpi-value money" id="kBdi">R$ 0,00</div><div class="kpi-sub" id="kBdiSub">BDI aplicado</div></div>
+        <div class="card"><div class="kpi-label">Custo global do empreendimento</div><div class="kpi-value money" id="kGlobal">R$ 0,00</div><div class="kpi-sub">Obra · Terreno · Indiretos · Venda</div></div>
+        <div class="card"><div class="kpi-label">Resultado estimado</div><div class="kpi-value money" id="kProfit">R$ 0,00</div><div class="kpi-sub" id="kMargin">Margem sobre VGV: 0%</div></div>
+      </div>
+
+      <div class="grid cols">
+        <div class="card">
+          <h3>Composição do custo por etapa</h3>
+          <p class="sub">Principais etapas ordenadas por impacto financeiro</p>
+          <div id="stageBars"></div>
+        </div>
+        <div class="card">
+          <h3>Indicadores do investimento</h3>
+          <div id="dashSummary"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Dados gerais do projeto</h3>
+        <p class="sub">Recalculação paramétrica proporcional à área de referência (100 m² por unidade)</p>
+        <div class="fields">
+          <div class="field"><label>Nome do empreendimento</label><input id="projectName" onchange="updateProject()"></div>
+          <div class="field"><label>Localização</label><input id="location" onchange="updateProject()"></div>
+          <div class="field"><label>Área construída / un. (m²)</label><input id="area" type="number" min="1" step="0.01" oninput="updateProject()"></div>
+          <div class="field"><label>Prazo de obra (meses)</label><input id="months" type="number" min="1" max="60" onchange="updateProject()"></div>
+        </div>
+        <div class="notice">Itens cadastrados como verba (<code>vb</code>) permanecem fixos por unidade ao redimensionar a área construída.</div>
+      </div>
+    </section>
+
+    <section class="content" id="orcamento">
+      <div class="notice warning">Orçamento paramétrico preliminar. Confira quantitativos e cotações locais antes de contratar ou comprar materiais.</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <div><h3>Composição analítica por etapa</h3><p class="sub" id="budgetMeta">Itens</p></div>
+          <div class="actions">
+            <select id="priceMode" class="filter" style="width:auto" onchange="renderAll()">
+              <option value="blend">Preço adotado: mercado quando preenchido</option>
+              <option value="sinapi">Preço SINAPI</option>
+              <option value="market">Preço de mercado</option>
+            </select>
+            <button type="button" class="btn" onclick="exportAnalyticalCSV()">Exportar CSV</button>
+            <button type="button" class="btn gold" onclick="openAddModal()">+ Adicionar item</button>
+          </div>
+        </div>
+        <div class="fields two" style="margin-top:12px">
+          <div class="field"><input id="budgetSearch" placeholder="Buscar por descrição, etapa ou unidade..." oninput="renderBudget()"></div>
+          <div class="field"><select id="typeFilter" onchange="renderBudget()"><option value="Todos">Todos os tipos de custo</option><option>Material</option><option>Mão de obra</option><option>Equipamento</option><option>Serviço terceirizado</option></select></div>
+        </div>
+        <div class="tabs" id="stageTabs"></div>
+      </div>
+
+      <div class="tablewrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Etapa / serviço / insumo</th><th>Tipo</th><th>Un.</th><th class="right">Qtd. total</th><th class="right">SINAPI unit.</th><th class="right">Mercado unit.</th><th class="right">Adotado</th><th class="center">ABC</th><th class="right">Total</th><th class="right no-print">Ações</th></tr></thead>
+          <tbody id="budgetBody"></tbody>
+          <tfoot id="budgetFoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="tablewrap" style="margin-top:16px">
+        <table>
+          <thead><tr><th>Etapa</th><th class="right">Materiais</th><th class="right">Mão de obra</th><th class="right">Equip. / outros</th><th class="right">Total direto</th><th class="right">% obra</th></tr></thead>
+          <tbody id="stageTotals"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content" id="curva-abc">
+      <div class="notice">Análise de Pareto sobre o custo direto: Classe A reúne os itens que somam até 80% do orçamento, Classe B de 80% a 95% e Classe C os 5% finais.</div>
+      <div class="grid three" style="margin-bottom:16px" id="abcCards"></div>
+      <div class="card">
+        <h3>Gráfico da Curva ABC (Pareto)</h3>
+        <p class="sub">Distribuição acumulada do custo</p>
+        <div id="abcChart" style="overflow-x:auto"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn small gold" id="abcModeItems" onclick="setAbcGrouping('items')">Por insumo / serviço</button>
+            <button type="button" class="btn small" id="abcModeStages" onclick="setAbcGrouping('stages')">Por etapa</button>
+          </div>
+          <div class="actions">
+            <input id="abcSearch" class="filter" style="width:220px" placeholder="Buscar na Curva ABC..." oninput="renderAbc()">
+            <select id="abcFilter" class="filter" style="width:auto" onchange="renderAbc()">
+              <option value="Todas">Todas as classes</option>
+              <option value="A">Classe A</option>
+              <option value="B">Classe B</option>
+              <option value="C">Classe C</option>
+            </select>
+            <button type="button" class="btn" onclick="exportAbcCSV()">Exportar Curva ABC CSV</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr id="abcHead"></tr></thead>
+            <tbody id="abcBody"></tbody>
+            <tfoot id="abcFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" id="cronograma">
+      <div class="notice">Ao alterar o prazo da obra, o cronograma é redistribuído automaticamente preservando a sequência das etapas. Cada etapa deve totalizar 100%.</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <div><h3>Planejamento físico-financeiro</h3><p class="sub">Valores por etapa incluem BDI</p></div>
+          <div class="actions">
+            <button type="button" class="btn" onclick="spreadSchedule()">Distribuir automaticamente</button>
+            <button type="button" class="btn" onclick="removeMonth()">- Mês</button>
+            <button type="button" class="btn gold" onclick="addMonth()">+ Mês</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table><thead id="scheduleHead"></thead><tbody id="scheduleBody"></tbody><tfoot id="scheduleFoot"></tfoot></table>
+        </div>
+      </div>
+      <div class="grid cols" style="margin-top:16px">
+        <div class="card"><h3>Curva S e desembolso mensal</h3><div id="scurveSvg"></div><div id="monthBars" style="margin-top:12px"></div></div>
+        <div class="card"><h3>Indicadores do cronograma</h3><div id="scheduleSummary"></div></div>
+      </div>
+    </section>
+
+    <section class="content" id="resumo">
+      <div class="grid two">
+        <div class="card"><h3>Custos consolidados</h3><div id="costSummary"></div></div>
+        <div class="card"><h3>Dados do empreendimento</h3><div id="projectSummary"></div></div>
+      </div>
+      <div class="tablewrap" style="margin-top:16px">
+        <table><thead><tr><th>Grupo</th><th class="right">Valor</th><th class="right">Participação no custo global</th></tr></thead><tbody id="costGroups"></tbody></table>
+      </div>
+    </section>
+
+    <section class="content" id="bdi">
+      <div class="notice">Fórmula multiplicativa: <code class="mono">BDI = [(1 + AC + S + R + G) × (1 + DF) × (1 + L) ÷ (1 − I)] − 1</code>.</div>
+      <div class="grid cols">
+        <div class="card"><h3>Composição do BDI (%)</h3><div class="fields three" id="bdiFields"></div></div>
+        <div class="card"><h3>Resultado do cálculo</h3><div id="bdiResult"></div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3>Projetos de engenharia e administração técnica</h3>
+        <p class="sub">Valores escalados proporcionalmente à área construída</p>
+        <div class="fields three" id="projectServiceFields"></div>
+        <div class="sumline" style="margin-top:12px"><strong>Total de projetos e serviços técnicos</strong><strong class="big-total money" id="projectServiceTotal">R$ 0,00</strong></div>
+        <h3 style="margin-top:20px">Engenheiro e administração da obra</h3>
+        <div class="fields three" id="engineeringAdminFields"></div>
+        <div class="sumline" style="margin-top:12px"><strong>Total de engenharia e administração</strong><strong class="big-total money" id="engineeringAdminTotal">R$ 0,00</strong></div>
+        <div class="sumline"><span>Total técnico incorporado</span><strong class="money" id="technicalGrandTotal">R$ 0,00</strong></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <h3>Outros custos indiretos</h3>
+          <button type="button" class="btn" onclick="addIndirect()">+ Adicionar despesa</button>
+        </div>
+        <div class="tablewrap">
+          <table><thead><tr><th>Descrição</th><th>Grupo</th><th class="right">Valor (R$)</th><th>Observação</th><th class="right no-print">Ação</th></tr></thead><tbody id="indirectBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section class="content" id="viabilidade">
+      <div class="notice warning">Simulação de investimento. A tributação efetiva depende do regime tributário e estrutura jurídica do empreendimento.</div>
+      <div class="card">
+        <h3>Premissas comerciais e fundiárias</h3>
+        <div class="fields five">
+          <div class="field"><label>Preço de venda (R$)</label><input id="salePrice" type="number" step="1000" oninput="updateViability()"></div>
+          <div class="field"><label>Unidades</label><input id="units" type="number" min="1" oninput="updateViability()"></div>
+          <div class="field"><label>Corretagem (%)</label><input id="brokerPct" type="number" step="0.1" oninput="updateViability()"></div>
+          <div class="field"><label>Impostos sobre venda (%)</label><input id="salesTaxPct" type="number" step="0.1" oninput="updateViability()"></div>
+          <div class="field"><label>Marketing (R$)</label><input id="marketing" type="number" step="100" oninput="updateViability()"></div>
+          <div class="field"><label>Administração comercial (R$)</label><input id="salesAdmin" type="number" step="100" oninput="updateViability()"></div>
+          <div class="field"><label>Terreno / aquisição (R$)</label><input id="land" type="number" step="1000" oninput="updateViability()"></div>
+          <div class="field"><label>ITBI / escritura / registro (R$)</label><input id="landFees" type="number" step="100" oninput="updateViability()"></div>
+          <div class="field"><label>Permuta / terrenista (R$)</label><input id="landSwap" type="number" step="1000" oninput="updateViability()"></div>
+          <div class="field"><label>Outras despesas (R$)</label><input id="otherBusiness" type="number" step="100" oninput="updateViability()"></div>
+        </div>
+      </div>
+      <div class="grid kpis" style="margin-top:16px">
+        <div class="card"><div class="kpi-label">VGV</div><div class="kpi-value money" id="vVgv">R$ 0,00</div></div>
+        <div class="card"><div class="kpi-label">Custo global</div><div class="kpi-value money" id="vCost">R$ 0,00</div></div>
+        <div class="card"><div class="kpi-label">Lucro líquido estimado</div><div class="kpi-value money" id="vProfit">R$ 0,00</div></div>
+        <div class="card"><div class="kpi-label">ROI sobre investimento</div><div class="kpi-value money" id="vRoi">0%</div></div>
+      </div>
+      <div class="grid two">
+        <div class="card"><h3>Indicadores de viabilidade</h3><div id="viabilitySummary"></div></div>
+        <div class="card"><h3>Preço mínimo de venda</h3><div id="breakEven"></div></div>
+      </div>
+      <div class="tablewrap" style="margin-top:16px">
+        <table><thead id="sensHead"></thead><tbody id="sensBody"></tbody></table>
+      </div>
+    </section>
+
+    <section class="content" id="parametros">
+      <div class="grid two">
+        <div class="card">
+          <h3>Parâmetros do orçamento e SINAPI</h3>
+          <div class="fields two">
+            <div class="field"><label>Padrão construtivo</label><select id="standard" onchange="updateParam('standard',this.value)"><option>Econômico</option><option>Médio</option><option>Alto</option></select></div>
+            <div class="field"><label>UF de referência</label><select id="paramState" onchange="updateParam('state',this.value)"><option>SP</option><option>RJ</option><option>MG</option><option>PR</option><option>SC</option><option>RS</option><option>BA</option><option>DF</option></select></div>
+            <div class="field"><label>Mês/ano SINAPI</label><input id="sinapiRef" onchange="updateParam('sinapiRef',this.value)"></div>
+            <div class="field"><label>Encargos SINAPI</label><select id="laborMode" onchange="updateParam('laborMode',this.value)"><option>Não desonerado</option><option>Desonerado</option></select></div>
+          </div>
+          <div id="sinapiBenchmarks" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card">
+          <h3>Referência CUB/m² (Sinduscon · NBR 12.721)</h3>
+          <div class="fields two">
+            <div class="field" style="grid-column:span 2"><label>Projeto-padrão NBR 12.721</label><select id="cubProjectType" onchange="updateParam('cubProjectType',this.value)"><option value="R1-B">R1-B · Residência padrão baixo</option><option value="R1-N">R1-N · Residência padrão normal</option><option value="R1-A">R1-A · Residência padrão alto</option><option value="PP-4">PP-4 · Prédio popular</option><option value="R8-N">R8-N · Multifamiliar 8 pavimentos</option><option value="R16-N">R16-N · Multifamiliar 16 pavimentos</option><option value="CSL-8">CSL-8 · Comercial salas e lojas</option><option value="Personalizado">Personalizado</option></select></div>
+            <div class="field"><label>Valor CUB/m² (R$/m²)</label><input id="cubValuePerSqm" type="number" step="0.01" min="0" onchange="updateParam('cubValuePerSqm',this.value)"></div>
+            <div class="field"><label>Mês/ano CUB</label><input id="cubRef" onchange="updateParam('cubRef',this.value)"></div>
+            <div class="field" style="grid-column:span 2"><label>Regime CUB</label><select id="cubLaborMode" onchange="updateParam('cubLaborMode',this.value)"><option value="Não desonerado">Sem desoneração de folha</option><option value="Desonerado">Com desoneração de folha</option></select></div>
+          </div>
+          <div id="cubBenchmarks" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:16px">
+        <div class="card">
+          <h3>Cadastro de preços por insumo</h3>
+          <p class="sub">Importe e exporte cotações via CSV.</p>
+          <div class="actions">
+            <button type="button" class="btn" onclick="downloadPriceTemplate()">Baixar modelo CSV</button>
+            <button type="button" class="btn gold" onclick="document.getElementById('priceFile').click()">Importar preços CSV</button>
+            <button type="button" class="btn" onclick="exportAnalyticalCSV()">Exportar analítico CSV</button>
+            <input id="priceFile" type="file" accept=".csv,text/csv" hidden onchange="importPrices(event)">
+          </div>
+        </div>
+        <div class="card">
+          <h3>Armazenamento e fontes</h3>
+          <p class="sub">Salvo localmente no navegador (arquivo offline independente).</p>
+          <div class="actions">
+            <button type="button" class="btn danger" onclick="resetData()">Restaurar dados iniciais</button>
+          </div>
+          <p style="margin-top:12px;font-size:12px">
+            <a style="color:var(--gold)" href="https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx" target="_blank" rel="noopener">Portal SINAPI – CAIXA</a> ·
+            <a style="color:var(--gold)" href="https://www.cub.org.br/" target="_blank" rel="noopener">Portal CUB.org.br</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">APS PARCEIROS · Sistema de orçamento e viabilidade · Versão portátil index.html</div>
+  </div>
+</main>
+</div>
+
+<div class="modal" id="itemModal">
+  <div class="modalbox">
+    <h3 style="margin-top:0">Adicionar item ao orçamento</h3>
+    <div class="fields two">
+      <div class="field"><label>Etapa</label><select id="newStage"></select></div>
+      <div class="field"><label>Tipo</label><select id="newType"><option>Material</option><option>Mão de obra</option><option>Equipamento</option><option>Serviço terceirizado</option></select></div>
+      <div class="field" style="grid-column:span 2"><label>Descrição</label><input id="newDesc"></div>
+      <div class="field"><label>Unidade</label><input id="newUnit" value="un"></div>
+      <div class="field"><label>Quantidade / un.</label><input id="newQty" type="number" value="1" step="0.01"></div>
+      <div class="field"><label>SINAPI (R$)</label><input id="newSinapi" type="number" value="0" step="0.01"></div>
+      <div class="field"><label>Mercado (R$)</label><input id="newMarket" type="number" value="0" step="0.01"></div>
+    </div>
+    <div class="actions" style="justify-content:flex-end;margin-top:16px">
+      <button type="button" class="btn" onclick="closeModal()">Cancelar</button>
+      <button type="button" class="btn gold" onclick="confirmAddItem()">Adicionar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const STAGES=['Serviços preliminares','Movimentação de terra','Fundações','Estrutura','Alvenaria e vedações','Cobertura','Instalações hidráulicas e sanitárias','Instalações elétricas e dados','Impermeabilização','Contrapiso e regularização','Revestimentos e pisos','Esquadrias e vidros','Forros e sancas','Pintura','Louças, metais e acessórios','Urbanização e área externa','Limpeza e entrega'];
+const EMBEDDED_STATE={"project":{"name":"Residência padrão médio – investimento","location":"Litoral Norte – SP","area":100,"baseArea":100,"months":10,"standard":"Médio"},"items":[{"id":1,"stage":"Serviços preliminares","desc":"Locação da obra e gabarito","type":"Serviço terceirizado","unit":"m²","qty":100,"baseQty":100,"sinapi":0,"market":18,"source":"APS estimativa demonstrativa"},{"id":2,"stage":"Serviços preliminares","desc":"Placa de obra e identificação","type":"Material","unit":"un","qty":1,"baseQty":1,"sinapi":0,"market":650,"source":"APS estimativa demonstrativa"},{"id":3,"stage":"Serviços preliminares","desc":"Limpeza inicial do terreno","type":"Mão de obra","unit":"m²","qty":150,"baseQty":150,"sinapi":0,"market":5,"source":"APS estimativa demonstrativa"},{"id":4,"stage":"Serviços preliminares","desc":"Instalações provisórias e canteiro","type":"Equipamento","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1800,"source":"APS estimativa demonstrativa"},{"id":5,"stage":"Movimentação de terra","desc":"Escavação e carga de solo","type":"Serviço terceirizado","unit":"m³","qty":25,"baseQty":25,"sinapi":0,"market":42,"source":"APS estimativa demonstrativa"},{"id":6,"stage":"Movimentação de terra","desc":"Aterro e compactação","type":"Serviço terceirizado","unit":"m³","qty":18,"baseQty":18,"sinapi":0,"market":65,"source":"APS estimativa demonstrativa"},{"id":7,"stage":"Movimentação de terra","desc":"Transporte e bota-fora","type":"Serviço terceirizado","unit":"m³","qty":10,"baseQty":10,"sinapi":0,"market":90,"source":"APS estimativa demonstrativa"},{"id":8,"stage":"Fundações","desc":"Concreto usinado para fundações","type":"Material","unit":"m³","qty":7,"baseQty":7,"sinapi":0,"market":560,"source":"APS estimativa demonstrativa"},{"id":9,"stage":"Fundações","desc":"Aço CA-50/CA-60","type":"Material","unit":"kg","qty":520,"baseQty":520,"sinapi":0,"market":8.2,"source":"APS estimativa demonstrativa"},{"id":10,"stage":"Fundações","desc":"Madeira e compensado para formas","type":"Material","unit":"m²","qty":45,"baseQty":45,"sinapi":0,"market":48,"source":"APS estimativa demonstrativa"},{"id":11,"stage":"Fundações","desc":"Arame recozido, espaçadores e pregos","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":950,"source":"APS estimativa demonstrativa"},{"id":12,"stage":"Fundações","desc":"Escavação, armação e concretagem","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":5200,"source":"APS estimativa demonstrativa"},{"id":13,"stage":"Estrutura","desc":"Concreto usinado estrutural","type":"Material","unit":"m³","qty":12,"baseQty":12,"sinapi":0,"market":590,"source":"APS estimativa demonstrativa"},{"id":14,"stage":"Estrutura","desc":"Aço para pilares, vigas e lajes","type":"Material","unit":"kg","qty":1050,"baseQty":1050,"sinapi":0,"market":8.2,"source":"APS estimativa demonstrativa"},{"id":15,"stage":"Estrutura","desc":"Formas, escoras e desmoldante","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":5200,"source":"APS estimativa demonstrativa"},{"id":16,"stage":"Estrutura","desc":"Bombeamento e lançamento de concreto","type":"Serviço terceirizado","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1800,"source":"APS estimativa demonstrativa"},{"id":17,"stage":"Estrutura","desc":"Carpintaria, armação e concretagem","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":12500,"source":"APS estimativa demonstrativa"},{"id":18,"stage":"Alvenaria e vedações","desc":"Bloco cerâmico ou concreto","type":"Material","unit":"un","qty":2600,"baseQty":2600,"sinapi":0,"market":2.9,"source":"APS estimativa demonstrativa"},{"id":19,"stage":"Alvenaria e vedações","desc":"Cimento, cal e areia para assentamento","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":3900,"source":"APS estimativa demonstrativa"},{"id":20,"stage":"Alvenaria e vedações","desc":"Vergas, contravergas e telas","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1100,"source":"APS estimativa demonstrativa"},{"id":21,"stage":"Alvenaria e vedações","desc":"Pedreiro e servente – elevação","type":"Mão de obra","unit":"m²","qty":180,"baseQty":180,"sinapi":0,"market":42,"source":"APS estimativa demonstrativa"},{"id":22,"stage":"Cobertura","desc":"Madeiramento ou estrutura metálica","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":6800,"source":"APS estimativa demonstrativa"},{"id":23,"stage":"Cobertura","desc":"Telhas, cumeeiras e rufos","type":"Material","unit":"m²","qty":125,"baseQty":125,"sinapi":0,"market":95,"source":"APS estimativa demonstrativa"},{"id":24,"stage":"Cobertura","desc":"Calhas e condutores pluviais","type":"Material","unit":"m","qty":28,"baseQty":28,"sinapi":0,"market":48,"source":"APS estimativa demonstrativa"},{"id":25,"stage":"Cobertura","desc":"Montagem da cobertura","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":4200,"source":"APS estimativa demonstrativa"},{"id":26,"stage":"Instalações hidráulicas e sanitárias","desc":"Tubos e conexões água fria/quente","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":3400,"source":"APS estimativa demonstrativa"},{"id":27,"stage":"Instalações hidráulicas e sanitárias","desc":"Tubos e conexões esgoto/ventilação","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2800,"source":"APS estimativa demonstrativa"},{"id":28,"stage":"Instalações hidráulicas e sanitárias","desc":"Caixa d’água, registros e acessórios","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1800,"source":"APS estimativa demonstrativa"},{"id":29,"stage":"Instalações hidráulicas e sanitárias","desc":"Mão de obra hidráulica e sanitária","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":4800,"source":"APS estimativa demonstrativa"},{"id":30,"stage":"Instalações elétricas e dados","desc":"Cabos elétricos e aterramento","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":3100,"source":"APS estimativa demonstrativa"},{"id":31,"stage":"Instalações elétricas e dados","desc":"Eletrodutos, caixas e conexões","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1450,"source":"APS estimativa demonstrativa"},{"id":32,"stage":"Instalações elétricas e dados","desc":"Quadro, disjuntores e dispositivos","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1900,"source":"APS estimativa demonstrativa"},{"id":33,"stage":"Instalações elétricas e dados","desc":"Mão de obra elétrica","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":4200,"source":"APS estimativa demonstrativa"},{"id":34,"stage":"Impermeabilização","desc":"Manta, primer e proteção","type":"Material","unit":"m²","qty":35,"baseQty":35,"sinapi":0,"market":72,"source":"APS estimativa demonstrativa"},{"id":35,"stage":"Impermeabilização","desc":"Argamassa polimérica e aditivos","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":850,"source":"APS estimativa demonstrativa"},{"id":36,"stage":"Impermeabilização","desc":"Aplicação e teste de estanqueidade","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1100,"source":"APS estimativa demonstrativa"},{"id":37,"stage":"Contrapiso e regularização","desc":"Cimento, areia e aditivos","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2300,"source":"APS estimativa demonstrativa"},{"id":38,"stage":"Contrapiso e regularização","desc":"Execução de contrapiso","type":"Mão de obra","unit":"m²","qty":100,"baseQty":100,"sinapi":0,"market":28,"source":"APS estimativa demonstrativa"},{"id":39,"stage":"Revestimentos e pisos","desc":"Piso cerâmico/porcelanato","type":"Material","unit":"m²","qty":105,"baseQty":105,"sinapi":0,"market":85,"source":"APS estimativa demonstrativa"},{"id":40,"stage":"Revestimentos e pisos","desc":"Revestimento de paredes","type":"Material","unit":"m²","qty":65,"baseQty":65,"sinapi":0,"market":72,"source":"APS estimativa demonstrativa"},{"id":41,"stage":"Revestimentos e pisos","desc":"Argamassa colante e rejunte","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1900,"source":"APS estimativa demonstrativa"},{"id":42,"stage":"Revestimentos e pisos","desc":"Assentamento de pisos e revestimentos","type":"Mão de obra","unit":"m²","qty":170,"baseQty":170,"sinapi":0,"market":48,"source":"APS estimativa demonstrativa"},{"id":43,"stage":"Esquadrias e vidros","desc":"Portas internas e ferragens","type":"Material","unit":"un","qty":6,"baseQty":6,"sinapi":0,"market":680,"source":"APS estimativa demonstrativa"},{"id":44,"stage":"Esquadrias e vidros","desc":"Porta externa e fechaduras","type":"Material","unit":"un","qty":2,"baseQty":2,"sinapi":0,"market":1550,"source":"APS estimativa demonstrativa"},{"id":45,"stage":"Esquadrias e vidros","desc":"Janelas e vidros","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":8200,"source":"APS estimativa demonstrativa"},{"id":46,"stage":"Esquadrias e vidros","desc":"Instalação de esquadrias","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1900,"source":"APS estimativa demonstrativa"},{"id":47,"stage":"Forros e sancas","desc":"Forro de gesso/drywall e estrutura","type":"Material","unit":"m²","qty":85,"baseQty":85,"sinapi":0,"market":58,"source":"APS estimativa demonstrativa"},{"id":48,"stage":"Forros e sancas","desc":"Montagem e acabamento do forro","type":"Mão de obra","unit":"m²","qty":85,"baseQty":85,"sinapi":0,"market":34,"source":"APS estimativa demonstrativa"},{"id":49,"stage":"Pintura","desc":"Selador, massa e lixas","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1450,"source":"APS estimativa demonstrativa"},{"id":50,"stage":"Pintura","desc":"Tintas internas e externas","type":"Material","unit":"l","qty":180,"baseQty":180,"sinapi":0,"market":32,"source":"APS estimativa demonstrativa"},{"id":51,"stage":"Pintura","desc":"Pintor e preparação de superfícies","type":"Mão de obra","unit":"m²","qty":300,"baseQty":300,"sinapi":0,"market":19,"source":"APS estimativa demonstrativa"},{"id":52,"stage":"Louças, metais e acessórios","desc":"Louças sanitárias e cubas","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":3200,"source":"APS estimativa demonstrativa"},{"id":53,"stage":"Louças, metais e acessórios","desc":"Metais, torneiras e duchas","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2800,"source":"APS estimativa demonstrativa"},{"id":54,"stage":"Louças, metais e acessórios","desc":"Bancadas e acessórios","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2600,"source":"APS estimativa demonstrativa"},{"id":55,"stage":"Louças, metais e acessórios","desc":"Instalação final","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":1200,"source":"APS estimativa demonstrativa"},{"id":56,"stage":"Urbanização e área externa","desc":"Calçadas, acesso e drenagem","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2800,"source":"APS estimativa demonstrativa"},{"id":57,"stage":"Urbanização e área externa","desc":"Muros, portões e paisagismo básico","type":"Material","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":3500,"source":"APS estimativa demonstrativa"},{"id":58,"stage":"Urbanização e área externa","desc":"Mão de obra externa","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":2600,"source":"APS estimativa demonstrativa"},{"id":59,"stage":"Limpeza e entrega","desc":"Limpeza fina pós-obra","type":"Serviço terceirizado","unit":"m²","qty":100,"baseQty":100,"sinapi":0,"market":12,"source":"APS estimativa demonstrativa"},{"id":60,"stage":"Limpeza e entrega","desc":"Testes, ajustes e entrega técnica","type":"Mão de obra","unit":"vb","qty":1,"baseQty":1,"sinapi":0,"market":900,"source":"APS estimativa demonstrativa"}],"bdi":{"ac":3,"sg":0.8,"r":1,"df":0.62,"l":6,"i":13.15},"technical":{"architectural":2200,"structural":2000,"electrical":1000,"hydrosanitary":1000,"foundationCompat":300,"engineerResponsible":3500,"siteManagement":4000,"technicalVisits":1500},"technicalBase":{"architectural":2200,"structural":2000,"electrical":1000,"hydrosanitary":1000,"foundationCompat":300,"engineerResponsible":3500,"siteManagement":4000,"technicalVisits":1500},"indirect":[{"name":"Seguros, ligações e taxas","group":"Outros","value":2500,"note":"Confirmar exigências locais"}],"viability":{"salePrice":550000,"units":1,"brokerPct":6,"salesTaxPct":4,"marketing":8000,"salesAdmin":5000,"land":120000,"landFees":8000,"landSwap":0,"otherBusiness":0},"schedule":{"months":10,"weights":{"Serviços preliminares":[1,0,0,0,0,0,0,0,0,0],"Movimentação de terra":[0.5,0.5,0,0,0,0,0,0,0,0],"Fundações":[0,0.5,0.5,0,0,0,0,0,0,0],"Estrutura":[0,0,0.3333333333333333,0.3333333333333333,0.3333333333333333,0,0,0,0,0],"Alvenaria e vedações":[0,0,0,0.5,0.5,0,0,0,0,0],"Cobertura":[0,0,0,0,0,1,0,0,0,0],"Instalações hidráulicas e sanitárias":[0,0,0,0,0.3333333333333333,0.3333333333333333,0.3333333333333333,0,0,0],"Instalações elétricas e dados":[0,0,0,0,0.3333333333333333,0.3333333333333333,0.3333333333333333,0,0,0],"Impermeabilização":[0,0,0,0,0.3333333333333333,0.3333333333333333,0.3333333333333333,0,0,0],"Contrapiso e regularização":[0,0,0,0,0,0.5,0.5,0,0,0],"Revestimentos e pisos":[0,0,0,0,0,0,0.3333333333333333,0.3333333333333333,0.3333333333333333,0],"Esquadrias e vidros":[0,0,0,0,0,0,0.5,0.5,0,0],"Forros e sancas":[0,0,0,0,0,0,0,0.5,0.5,0],"Pintura":[0,0,0,0,0,0,0,0,0.5,0.5],"Louças, metais e acessórios":[0,0,0,0,0,0,0,0,0.5,0.5],"Urbanização e área externa":[0,0,0,0,0,0,0,0,0.5,0.5],"Limpeza e entrega":[0,0,0,0,0,0,0,0,0,1]}},"parameters":{"state":"SP","sinapiRef":"Outubro/2026","laborMode":"Não desonerado","cubProjectType":"R1-N","cubRef":"Outubro/2026","cubValuePerSqm":2480,"cubLaborMode":"Não desonerado"}};
+const STORAGE_KEY='aps_orcamento_pro_v1';
+const SESSION_KEY='aps_user_session';
+const num=n=>{const v=Number(n);return Number.isFinite(v)?v:0;};
+const money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(num(n));
+const pct=(n,d=2)=>(num(n)*100).toLocaleString('pt-BR',{maximumFractionDigits:d})+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let state=(()=>{try{const r=localStorage.getItem(STORAGE_KEY);if(r){const d=JSON.parse(r);if(d&&Array.isArray(d.items)&&d.project)return d;}}catch(_){}return JSON.parse(JSON.stringify(EMBEDDED_STATE));})();
+let activeStage='Todas';
+let abcGrouping='items';
+let currentUser=(()=>{try{const s=localStorage.getItem(SESSION_KEY);return s?JSON.parse(s):null;}catch(_){return null;}})();
+
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.__tt);window.__tt=setTimeout(()=>el.classList.remove('show'),3500);}
+function toggleTheme(){document.documentElement.classList.toggle('dark');}
+function unitMult(){return Math.max(1,Math.floor(num(state.viability?.units)||1));}
+function adopted(it){const m=document.getElementById('priceMode')?.value||'blend';if(m==='sinapi')return num(it.sinapi);if(m==='market')return num(it.market);return num(it.market)||num(it.sinapi);}
+function calcBdi(){const b=state.bdi,i=Math.min(99.9,Math.max(0,num(b.i)));return ((1+(num(b.ac)+num(b.sg)+num(b.r))/100)*(1+num(b.df)/100)*(1+num(b.l)/100)/(1-i/100))-1;}
+
+function handleLogin(e){
+  e.preventDefault();
+  const u=document.getElementById('loginUser').value.trim().toLowerCase();
+  const p=document.getElementById('loginPass').value.trim();
+  const err=document.getElementById('loginError');
+  if((u==='admin'||u==='engenheiro'||u==='aps')&&p==='aps2026'){
+    err.style.display='none';
+    currentUser={user:u,name:u==='admin'?'Administrador APS':u==='engenheiro'?'Engenheiro Responsável':'APS Parceiros'};
+    try{localStorage.setItem(SESSION_KEY,JSON.stringify(currentUser));}catch(_){}
+    openApp();
+  }else{
+    err.style.display='block';
+    err.textContent='Usuário ou senha inválidos.';
+  }
+}
+
+function handleLogout(){
+  currentUser=null;
+  try{localStorage.removeItem(SESSION_KEY);}catch(_){}
+  document.getElementById('loginPass').value='';
+  document.getElementById('appMain').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+}
+
+function openApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appMain').style.display='block';
+  document.getElementById('userNameBadge').textContent='Olá, '+(currentUser?.name||currentUser?.user||'');
+  renderAll();
+}
+
+function totals(){
+  const by={};STAGES.forEach(s=>by[s]={mat:0,labor:0,equip:0,total:0});
+  const u=unitMult();
+  state.items.forEach(it=>{
+    const v=num(it.qty)*u*adopted(it);
+    const b=by[it.stage]||(by[it.stage]={mat:0,labor:0,equip:0,total:0});
+    if(it.type==='Material')b.mat+=v;else if(it.type==='Mão de obra')b.labor+=v;else b.equip+=v;
+    b.total+=v;
+  });
+  const direct=Object.values(by).reduce((a,b)=>a+b.total,0);
+  const mat=Object.values(by).reduce((a,b)=>a+b.mat,0);
+  const labor=Object.values(by).reduce((a,b)=>a+b.labor,0);
+  const equip=Object.values(by).reduce((a,b)=>a+b.equip,0);
+  const bdiRate=calcBdi(),bdi=direct*bdiRate,obra=direct+bdi;
+  const tf=Math.max(0.01,num(state.project.area)/100);
+  const tech=k=>num(state.technicalBase?.[k]??state.technical?.[k])*tf;
+  const projects=['architectural','structural','electrical','hydrosanitary','foundationCompat'].reduce((a,k)=>a+tech(k),0);
+  const engineering=['engineerResponsible','siteManagement','technicalVisits'].reduce((a,k)=>a+tech(k),0);
+  const technical=projects+engineering,otherInd=(state.indirect||[]).reduce((a,x)=>a+num(x.value),0),ind=technical+otherInd;
+  const v=state.viability,vgv=num(v.salePrice)*u;
+  const sales=vgv*(num(v.brokerPct)+num(v.salesTaxPct))/100+num(v.marketing)+num(v.salesAdmin);
+  const land=num(v.land)+num(v.landFees)+num(v.landSwap);
+  const global=obra+ind+land+sales+num(v.otherBusiness),profit=vgv-global;
+  const unitArea=Math.max(1,num(state.project.area)),totalArea=unitArea*u;
+  return {by,direct,mat,labor,equip,bdiRate,bdi,obra,projects,engineering,technical,otherInd,ind,sales,land,global,vgv,profit,roi:global?profit/global:0,margin:vgv?profit/vgv:0,units:u,unitArea,totalArea,directPerSqm:direct/totalArea,obraPerSqm:obra/totalArea,globalPerSqm:global/totalArea};
+}
+
+function abcRows(){
+  const u=unitMult();
+  const rows=state.items.map(it=>{
+    const unitPrice=adopted(it),totalQty=num(it.qty)*u,total=totalQty*unitPrice;
+    return {key:it.id,title:it.desc,subtitle:it.stage,type:it.type,unit:it.unit,totalQty,unitPrice,total};
+  });
+  const sum=rows.reduce((a,b)=>a+b.total,0);rows.sort((a,b)=>b.total-a.total);
+  let cum=0;return rows.map(r=>{
+    const share=sum?r.total/sum:0,prev=cum;cum+=share;
+    const classification=prev<0.8?'A':prev<0.95?'B':'C';
+    return {...r,share,cumulativeShare:cum,classification};
+  });
+}
+
+function stageAbcRows(){
+  const t=totals();
+  const rows=STAGES.map(s=>({key:s,title:s,total:t.by[s]?.total||0})).filter(r=>r.total>0);
+  const sum=rows.reduce((a,b)=>a+b.total,0);rows.sort((a,b)=>b.total-a.total);
+  let cum=0;return rows.map(r=>{
+    const share=sum?r.total/sum:0,prev=cum;cum+=share;
+    const classification=prev<0.8?'A':prev<0.95?'B':'C';
+    return {...r,share,cumulativeShare:cum,classification};
+  });
+}
+
+function defaultW(i){const w=Array(10).fill(0),r=[[0],[0,1],[1,2],[2,3,4],[3,4],[5],[4,5,6],[4,5,6],[4,5,6],[5,6],[6,7,8],[6,7],[7,8],[8,9],[8,9],[8,9],[9]][i]||[5];r.forEach(x=>w[x]=1/r.length);return w;}
+function resize(a,n){const b=Array(n).fill(0);(a||[]).forEach((x,i)=>{if(i<n)b[i]=num(x);});return b;}
+function remap(a,oldN,newN){oldN=Math.max(1,oldN);newN=Math.max(1,newN);a=resize(a,oldN);if(oldN===newN)return a;const out=Array(newN).fill(0);for(let i=0;i<oldN;i++){const l=i/oldN,r=(i+1)/oldN,w=num(a[i]);if(!w)continue;for(let j=0;j<newN;j++){const nl=j/newN,nr=(j+1)/newN,ov=Math.max(0,Math.min(r,nr)-Math.max(l,nl));if(ov>0)out[j]+=w*(ov*oldN);}}return out;}
+function buildSchedule(m){m=Math.max(1,Math.floor(m));STAGES.forEach((s,i)=>{const r=remap(defaultW(i),10,m),sum=r.reduce((a,b)=>a+b,0);state.schedule.weights[s]=sum>0?r.map(x=>x/sum):Array.from({length:m},(_,j)=>j===Math.min(m-1,Math.round(i/16*(m-1)))?1:0);});state.schedule.months=m;}
+
+function renderAll(){if(!currentUser)return;bindForms();renderDashboard();renderBudget();renderAbc();renderSchedule();renderSummary();renderBdi();renderViability();renderParameters();}
+
+function bindForms(){
+  const setV=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=v??'';};
+  setV('projectName',state.project.name);setV('location',state.project.location);setV('area',state.project.area);setV('months',state.project.months);
+  document.getElementById('crumbProject').textContent=state.project.name||'Projeto';
+  document.getElementById('sideProject').textContent=(state.project.name||'Projeto')+' · offline';
+  ['salePrice','units','brokerPct','salesTaxPct','marketing','salesAdmin','land','landFees','landSwap','otherBusiness'].forEach(k=>setV(k,state.viability[k]));
+  setV('standard',state.project.standard);setV('paramState',state.parameters.state);setV('sinapiRef',state.parameters.sinapiRef);setV('laborMode',state.parameters.laborMode);
+  setV('cubProjectType',state.parameters.cubProjectType);setV('cubValuePerSqm',state.parameters.cubValuePerSqm);setV('cubRef',state.parameters.cubRef);setV('cubLaborMode',state.parameters.cubLaborMode);
+}
+
+function renderDashboard(){
+  const t=totals(),areaLabel=t.units>1?t.totalArea.toLocaleString('pt-BR')+' m² ('+t.units+' × '+t.unitArea.toLocaleString('pt-BR')+' m²)':t.totalArea.toLocaleString('pt-BR')+' m²';
+  document.getElementById('kDirect').textContent=money(t.direct);
+  document.getElementById('kBdi').textContent=money(t.obra);
+  document.getElementById('kBdiSub').textContent='BDI aplicado: '+pct(t.bdiRate);
+  document.getElementById('kGlobal').textContent=money(t.global);
+  const kp=document.getElementById('kProfit');kp.textContent=money(t.profit);kp.className='kpi-value money '+(t.profit>=0?'good':'bad');
+  document.getElementById('kMargin').textContent='Margem sobre VGV: '+pct(t.margin);
+  const bars=STAGES.map(s=>({s,v:t.by[s]?.total||0})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,9),max=Math.max(1,...bars.map(x=>x.v));
+  document.getElementById('stageBars').innerHTML=bars.map(x=>'<div class="barrow"><div class="barrow-head"><span>'+esc(x.s)+'</span><span class="money"><b>'+money(x.v)+'</b> ('+pct(t.direct?x.v/t.direct:0,1)+')</span></div><div class="track"><div class="fill" style="width:'+(x.v/max*100)+'%"></div></div></div>').join('');
+  const cub=num(state.parameters.cubValuePerSqm),cubDiff=cub>0?((t.directPerSqm-cub)/cub*100):null,sinDiff=((t.directPerSqm-2005.57)/2005.57*100);
+  document.getElementById('dashSummary').innerHTML=[
+    ['Área construída',areaLabel],
+    ['Custo direto / m²',money(t.directPerSqm)+'/m²'],
+    ['Custo global / m²',money(t.globalPerSqm)+'/m²'],
+    ['Valor Geral de Vendas',money(t.vgv)],
+    ['ROI estimado',pct(t.roi)],
+    ['Ref. SINAPI nacional',(sinDiff>=0?'+':'')+sinDiff.toFixed(1)+'% vs R$ 2.005,57'],
+    ['Ref. CUB '+state.parameters.cubProjectType,cubDiff===null?'Não informado':(cubDiff>=0?'+':'')+cubDiff.toFixed(1)+'% vs '+money(cub)]
+  ].map(x=>'<div class="sumline"><span>'+esc(x[0])+'</span><strong class="mono">'+esc(x[1])+'</strong></div>').join('');
+}
+
+function selectStage(btn){activeStage=btn.dataset.stage;renderBudget();}
+
+function renderBudget(){
+  document.getElementById('stageTabs').innerHTML=['Todas',...STAGES].map(s=>'<button type="button" data-stage="'+esc(s)+'" class="'+(activeStage===s?'active':'')+'" onclick="selectStage(this)">'+esc(s)+'</button>').join('');
+  const q=(document.getElementById('budgetSearch')?.value||'').toLowerCase().trim(),tf=document.getElementById('typeFilter')?.value||'Todos';
+  const items=state.items.filter(x=>(activeStage==='Todas'||x.stage===activeStage)&&(tf==='Todos'||x.type===tf)&&(!q||x.desc.toLowerCase().includes(q)||x.stage.toLowerCase().includes(q)));
+  const u=unitMult(),abc=Object.fromEntries(abcRows().map(r=>[r.key,r.classification]));
+  document.getElementById('budgetMeta').textContent=items.length+' de '+state.items.length+' itens · '+u+' un.';
+  document.getElementById('budgetBody').innerHTML=items.map(it=>{
+    const p=adopted(it),dq=+(num(it.qty)*u).toFixed(3),tot=dq*p;
+    return '<tr><td style="min-width:230px"><input value="'+esc(it.desc)+'" onchange="editItem('+it.id+',\'desc\',this.value)"></td><td><select onchange="editItem('+it.id+',\'type\',this.value)">'+['Material','Mão de obra','Equipamento','Serviço terceirizado'].map(o=>'<option '+(o===it.type?'selected':'')+'>'+o+'</option>').join('')+'</select></td><td><input style="width:58px;text-align:center" value="'+esc(it.unit)+'" onchange="editItem('+it.id+',\'unit\',this.value)"></td><td class="right"><input type="number" step="0.01" value="'+dq+'" onchange="editItem('+it.id+',\'qty\',this.value)"></td><td class="right"><input type="number" step="0.01" value="'+it.sinapi+'" onchange="editItem('+it.id+',\'sinapi\',this.value)"></td><td class="right"><input type="number" step="0.01" value="'+it.market+'" onchange="editItem('+it.id+',\'market\',this.value)"></td><td class="right money">'+money(p)+'</td><td class="center mono">'+(abc[it.id]||'C')+'</td><td class="right money"><b>'+money(tot)+'</b></td><td class="right no-print"><button type="button" class="btn small" onclick="dupItem('+it.id+')">+</button> <button type="button" class="btn small" onclick="delItem('+it.id+')">×</button></td></tr>';
+  }).join('');
+  const sum=items.reduce((a,x)=>a+num(x.qty)*u*adopted(x),0);
+  document.getElementById('budgetFoot').innerHTML='<tr class="total-row"><td colspan="8">TOTAL EXIBIDO ('+items.length+')</td><td class="right money">'+money(sum)+'</td><td></td></tr>';
+  const t=totals();
+  document.getElementById('stageTotals').innerHTML=STAGES.map(s=>{const b=t.by[s];return '<tr><td>'+esc(s)+'</td><td class="right money">'+money(b.mat)+'</td><td class="right money">'+money(b.labor)+'</td><td class="right money">'+money(b.equip)+'</td><td class="right money"><b>'+money(b.total)+'</b></td><td class="right mono">'+pct(t.direct?b.total/t.direct:0)+'</td></tr>';}).join('')+'<tr class="total-row"><td>TOTAL DIRETO</td><td class="right money">'+money(t.mat)+'</td><td class="right money">'+money(t.labor)+'</td><td class="right money">'+money(t.equip)+'</td><td class="right money">'+money(t.direct)+'</td><td class="right mono">100%</td></tr>';
+}
+
+function setAbcGrouping(mode){
+  abcGrouping=mode;
+  document.getElementById('abcModeItems').className='btn small '+(mode==='items'?'gold':'');
+  document.getElementById('abcModeStages').className='btn small '+(mode==='stages'?'gold':'');
+  renderAbc();
+}
+
+function renderAbc(){
+  const rows=abcGrouping==='items'?abcRows():stageAbcRows();
+  const f=document.getElementById('abcFilter')?.value||'Todas';
+  const q=(document.getElementById('abcSearch')?.value||'').toLowerCase().trim();
+  const indexed=rows.map((r,idx)=>({...r,rank:idx+1}));
+  const filtered=indexed.filter(r=>(f==='Todas'||r.classification===f)&&(!q||r.title.toLowerCase().includes(q)||(r.subtitle||'').toLowerCase().includes(q)));
+  const sumA=rows.filter(r=>r.classification==='A').reduce((a,b)=>a+b.total,0);
+  const sumB=rows.filter(r=>r.classification==='B').reduce((a,b)=>a+b.total,0);
+  const sumC=rows.filter(r=>r.classification==='C').reduce((a,b)=>a+b.total,0);
+  const tot=rows.reduce((a,b)=>a+b.total,0);
+  const countA=rows.filter(r=>r.classification==='A').length;
+  const countB=rows.filter(r=>r.classification==='B').length;
+  const countC=rows.filter(r=>r.classification==='C').length;
+
+  document.getElementById('abcCards').innerHTML=[
+    ['Classe A · Prioridade alta',sumA,countA,'Até 80% do custo acumulado','color:var(--gold)'],
+    ['Classe B · Prioridade média',sumB,countB,'De 80% a 95% do custo acumulado','color:var(--blue)'],
+    ['Classe C · Prioridade baixa',sumC,countC,'Últimos 5% (95% a 100%)','color:var(--muted)']
+  ].map(([l,s,c,r,st])=>'<div class="card"><div class="kpi-label">'+l+'</div><div class="kpi-value money" style="'+st+'">'+money(s)+'</div><div class="kpi-sub">'+pct(tot?s/tot:0,1)+' do custo · '+c+' '+(abcGrouping==='items'?'itens':'etapas')+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+r+'</div></div>').join('');
+
+  const chartRows=rows.slice(0,24),maxBar=Math.max(1,...chartRows.map(r=>r.total)),W=760,H=220,padL=44,padR=44,padT=18,padB=30,plotW=W-padL-padR,plotH=H-padT-padB,step=plotW/Math.max(1,chartRows.length);
+  const y80=padT+plotH*0.2,y95=padT+plotH*0.05;
+  const svgBars=chartRows.map((r,i)=>{
+    const bw=Math.max(6,Math.min(22,step*0.62)),x=padL+i*step+(step-bw)/2,h=(r.total/maxBar)*plotH;
+    const col=r.classification==='A'?'var(--gold)':r.classification==='B'?'var(--blue)':'var(--muted)';
+    return '<rect x="'+x+'" y="'+(padT+plotH-h)+'" width="'+bw+'" height="'+Math.max(2,h)+'" rx="2" fill="'+col+'" fill-opacity="0.45"><title>'+(i+1)+'. '+esc(r.title)+': '+money(r.total)+' ('+pct(r.cumulativeShare,1)+' acum.)</title></rect><text x="'+(x+bw/2)+'" y="'+(H-10)+'" text-anchor="middle" font-size="9" fill="var(--muted)">'+(i+1)+'</text>';
+  }).join('');
+  const poly=chartRows.map((r,i)=>(padL+i*step+step/2)+','+(padT+plotH*(1-Math.min(1,r.cumulativeShare)))).join(' ');
+  const guides='<line x1="'+padL+'" y1="'+y80+'" x2="'+(W-padR)+'" y2="'+y80+'" stroke="var(--gold)" stroke-width="1" stroke-dasharray="4 3" stroke-opacity="0.7"/><text x="'+(W-padR+6)+'" y="'+(y80+3)+'" font-size="9" fill="var(--gold)">80% A</text><line x1="'+padL+'" y1="'+y95+'" x2="'+(W-padR)+'" y2="'+y95+'" stroke="var(--blue)" stroke-width="1" stroke-dasharray="3 3" stroke-opacity="0.65"/><text x="'+(W-padR+6)+'" y="'+(y95+3)+'" font-size="9" fill="var(--blue)">95% B</text>';
+  document.getElementById('abcChart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;min-width:540px;height:220px">'+guides+svgBars+(chartRows.length>1?'<polyline fill="none" stroke="var(--gold)" stroke-width="2.2" points="'+poly+'"/>':'')+'</svg>';
+
+  if(abcGrouping==='items'){
+    document.getElementById('abcHead').innerHTML='<th>#</th><th>Descrição / Etapa</th><th>Tipo</th><th>Un.</th><th class="right">Qtd. total</th><th class="right">Unitário</th><th class="right">Total</th><th class="right">% Indiv.</th><th class="right">% Acumulado</th><th class="center">Classe</th>';
+    document.getElementById('abcBody').innerHTML=filtered.map(r=>'<tr><td class="mono" style="color:var(--muted)">'+r.rank+'</td><td><b>'+esc(r.title)+'</b><br><span style="font-size:11px;color:var(--muted)">'+esc(r.subtitle)+'</span></td><td>'+esc(r.type)+'</td><td>'+esc(r.unit)+'</td><td class="right mono">'+(r.totalQty).toFixed(2)+'</td><td class="right money">'+money(r.unitPrice)+'</td><td class="right money"><b>'+money(r.total)+'</b></td><td class="right mono">'+pct(r.share)+'</td><td class="right mono">'+pct(r.cumulativeShare)+'</td><td class="center mono" style="font-weight:700">Classe '+r.classification+'</td></tr>').join('');
+  }else{
+    document.getElementById('abcHead').innerHTML='<th>#</th><th>Etapa construtiva</th><th class="right">Total</th><th class="right">% Indiv.</th><th class="right">% Acumulado</th><th class="center">Classe</th>';
+    document.getElementById('abcBody').innerHTML=filtered.map(r=>'<tr><td class="mono" style="color:var(--muted)">'+r.rank+'</td><td><b>'+esc(r.title)+'</b></td><td class="right money"><b>'+money(r.total)+'</b></td><td class="right mono">'+pct(r.share)+'</td><td class="right mono">'+pct(r.cumulativeShare)+'</td><td class="center mono" style="font-weight:700">Classe '+r.classification+'</td></tr>').join('');
+  }
+  document.getElementById('abcFoot').innerHTML='<tr class="total-row"><td colspan="'+(abcGrouping==='items'?6:2)+'">TOTAL EXIBIDO ('+filtered.length+')</td><td class="right money">'+money(filtered.reduce((a,b)=>a+b.total,0))+'</td><td class="right mono">'+pct(filtered.reduce((a,b)=>a+b.share,0))+'</td><td colspan="2"></td></tr>';
+}
+
+function exportAbcCSV(){
+  const rows=abcGrouping==='items'?abcRows():stageAbcRows();
+  const csv=[['ordem','classe','etapa','descricao','tipo','unidade','qtd_total','unitario','total','pct_individual','pct_acumulado'],...rows.map((r,i)=>[i+1,r.classification,r.subtitle||r.title,r.title,r.type||'',r.unit||'',r.totalQty||0,r.unitPrice||0,r.total.toFixed(2),(r.share*100).toFixed(2)+'%',(r.cumulativeShare*100).toFixed(2)+'%'])];
+  dl('APS_curva_abc.csv',csv.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');
+}
+
+function editItem(id,k,v){const it=state.items.find(x=>x.id===id);if(!it)return;const u=unitMult(),f=Math.max(0.0001,num(state.project.area)/100);if(k==='qty'){it.qty=num(v)/u;it.baseQty=it.qty/f;}else{it[k]=['sinapi','market'].includes(k)?num(v):v;}saveData();renderAll();}
+function dupItem(id){const i=state.items.findIndex(x=>x.id===id);if(i<0)return;const nid=Math.max(0,...state.items.map(x=>x.id))+1;state.items.splice(i+1,0,{...state.items[i],id:nid,desc:state.items[i].desc+' (cópia)'});saveData();renderAll();}
+function delItem(id){state.items=state.items.filter(x=>x.id!==id);saveData();renderAll();}
+function openAddModal(){document.getElementById('newStage').innerHTML=STAGES.map(s=>'<option '+(s===activeStage?'selected':'')+'>'+esc(s)+'</option>').join('');document.getElementById('itemModal').classList.add('show');}
+function closeModal(){document.getElementById('itemModal').classList.remove('show');}
+function confirmAddItem(){const d=document.getElementById('newDesc').value.trim();if(!d){toast('Informe a descrição.');return;}const nid=Math.max(0,...state.items.map(x=>x.id))+1,q=num(document.getElementById('newQty').value),f=Math.max(0.0001,num(state.project.area)/100);state.items.push({id:nid,stage:document.getElementById('newStage').value,type:document.getElementById('newType').value,desc:d,unit:document.getElementById('newUnit').value||'un',qty:q,baseQty:q/f,sinapi:num(document.getElementById('newSinapi').value),market:num(document.getElementById('newMarket').value)});document.getElementById('newDesc').value='';closeModal();saveData();renderAll();toast('Item adicionado.');}
+
+function editWeightFromInput(el){const si=Number(el.dataset.si),mi=Number(el.dataset.mi);editWeight(STAGES[si],mi,el.value);}
+
+function renderSchedule(){
+  const m=Math.max(1,num(state.project.months)||10),t=totals(),mt=Array(m).fill(0);
+  document.getElementById('scheduleHead').innerHTML='<tr><th>Etapa</th><th class="right">Valor com BDI</th>'+Array.from({length:m},(_,i)=>'<th class="center">M'+(i+1)+' (%)</th>').join('')+'<th class="right">Total %</th><th class="right">Distribuído</th></tr>';
+  document.getElementById('scheduleBody').innerHTML=STAGES.map((s,si)=>{
+    let w=resize(state.schedule.weights[s],m);state.schedule.weights[s]=w;
+    const val=t.by[s].total*(1+t.bdiRate);w.forEach((x,i)=>mt[i]+=val*x);
+    const sw=w.reduce((a,b)=>a+b,0),ok=Math.abs(sw-1)<=0.005;
+    return '<tr><td>'+esc(s)+'</td><td class="right money">'+money(val)+'</td>'+w.map((x,i)=>'<td><input type="number" min="0" max="100" step="1" style="width:62px" data-si="'+si+'" data-mi="'+i+'" value="'+(x*100).toFixed(1)+'" onchange="editWeightFromInput(this)"></td>').join('')+'<td class="right mono '+(ok?'good':'warn')+'">'+pct(sw,1)+'</td><td class="right money">'+money(val*sw)+'</td></tr>';
+  }).join('');
+  const tot=mt.reduce((a,b)=>a+b,0),max=Math.max(1,...mt);
+  document.getElementById('scheduleFoot').innerHTML='<tr class="total-row"><td>TOTAL MENSAL</td><td class="right money">'+money(t.obra)+'</td>'+mt.map(x=>'<td class="right money">'+money(x)+'</td>').join('')+'<td></td><td class="right money">'+money(tot)+'</td></tr>';
+  let run=0;const cum=mt.map(v=>{run+=v;return tot?run/tot:0;});
+  const W=Math.max(480,m*54),step=(W-50)/m;
+  const poly=cum.map((c,i)=>(38+i*step+step/2)+','+(160-c*130)).join(' ');
+  const barsSvg=mt.map((v,i)=>{const bw=Math.min(26,step*0.55),x=38+i*step+(step-bw)/2,h=v/max*125;return '<rect x="'+x+'" y="'+(160-h)+'" width="'+bw+'" height="'+Math.max(2,h)+'" rx="3" fill="var(--gold)" fill-opacity="0.38"/><text x="'+(x+bw/2)+'" y="176" text-anchor="middle" font-size="9" fill="var(--muted)">M'+(i+1)+'</text>';}).join('');
+  document.getElementById('scurveSvg').innerHTML='<svg viewBox="0 0 '+W+' 186" style="width:100%;height:190px">'+barsSvg+(m>1?'<polyline fill="none" stroke="var(--gold)" stroke-width="2.4" points="'+poly+'"/>':'')+'</svg>';
+  document.getElementById('monthBars').innerHTML=mt.map((v,i)=>'<div class="barrow"><div class="barrow-head"><span>Mês '+(i+1)+'</span><span class="money">'+money(v)+' ('+pct(cum[i],0)+')</span></div><div class="track"><div class="fill" style="width:'+(v/max*100)+'%"></div></div></div>').join('');
+  const bad=STAGES.filter(s=>(t.by[s].total>0)&&Math.abs((state.schedule.weights[s]||[]).reduce((a,b)=>a+b,0)-1)>0.005).length;
+  document.getElementById('scheduleSummary').innerHTML=[['Prazo',m+' meses'],['Desembolso planejado',money(tot)],['Etapas incompletas',bad],['Saldo não distribuído',money(t.obra+t.ind-tot)]].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+}
+
+function editWeight(s,i,v){const m=Math.max(1,num(state.project.months)||10),a=resize(state.schedule.weights[s],m);a[i]=Math.max(0,num(v)/100);state.schedule.weights[s]=a;saveData();renderSchedule();}
+function spreadSchedule(){buildSchedule(state.project.months);saveData();renderSchedule();toast('Cronograma redistribuído.');}
+function addMonth(){state.project.months=Math.max(1,num(state.project.months)||10)+1;buildSchedule(state.project.months);saveData();renderAll();}
+function removeMonth(){if(num(state.project.months)<=1)return;state.project.months=num(state.project.months)-1;buildSchedule(state.project.months);saveData();renderAll();}
+
+function renderSummary(){
+  const t=totals();
+  const rows=[['Custos diretos da obra',t.direct],['BDI',t.bdi],['Obra com BDI',t.obra],['Projetos de engenharia',t.projects],['Engenheiro e administração técnica',t.engineering],['Outros custos indiretos',t.otherInd],['Terreno + aquisição',t.land],['Comercialização',t.sales],['Outras despesas do negócio',num(state.viability.otherBusiness)],['CUSTO GLOBAL',t.global]];
+  document.getElementById('costSummary').innerHTML=rows.map((x,i)=>'<div class="sumline"><span>'+x[0]+'</span><strong class="money '+(i===rows.length-1?'big-total':'')+'">'+money(x[1])+'</strong></div>').join('');
+  const areaLabel=t.units>1?t.totalArea.toLocaleString('pt-BR')+' m² ('+t.units+' × '+t.unitArea.toLocaleString('pt-BR')+' m²)':t.totalArea.toLocaleString('pt-BR')+' m²';
+  document.getElementById('projectSummary').innerHTML=[['Empreendimento',state.project.name],['Localização',state.project.location],['Área construída',areaLabel],['Padrão',state.project.standard],['Prazo',state.project.months+' meses'],['Custo global/m²',money(t.globalPerSqm)+'/m²'],['VGV',money(t.vgv)],['Lucro estimado',money(t.profit)]].map(x=>'<div class="sumline"><span>'+esc(x[0])+'</span><strong>'+esc(x[1])+'</strong></div>').join('');
+  const g=[['Materiais',t.mat],['Mão de obra',t.labor],['Equipamentos e terceirizados',t.equip],['BDI',t.bdi],['Projetos de engenharia',t.projects],['Engenheiro e administração técnica',t.engineering],['Outros custos indiretos',t.otherInd],['Terreno',t.land],['Comercialização',t.sales],['Outras despesas',num(state.viability.otherBusiness)]];
+  document.getElementById('costGroups').innerHTML=g.map(x=>'<tr><td>'+x[0]+'</td><td class="right money">'+money(x[1])+'</td><td class="right mono">'+pct(t.global?x[1]/t.global:0)+'</td></tr>').join('');
+}
+
+function renderBdi(){
+  const names=[['ac','Administração central (%)'],['sg','Seguros e garantias (%)'],['r','Riscos (%)'],['df','Despesas financeiras (%)'],['l','Lucro (%)'],['i','Tributos s/ faturamento (%)']];
+  document.getElementById('bdiFields').innerHTML=names.map(([k,l])=>'<div class="field"><label>'+l+'</label><input type="number" step="0.01" value="'+state.bdi[k]+'" onchange="state.bdi[\''+k+'\']=num(this.value);saveData();renderAll()"></div>').join('');
+  const t=totals(),tf=Math.max(0.01,num(state.project.area)/100);
+  document.getElementById('bdiResult').innerHTML=[['Custo direto',money(t.direct)],['Taxa BDI calculada',pct(t.bdiRate)],['Valor do BDI',money(t.bdi)],['Custo da obra com BDI',money(t.obra)],['Custo com BDI / m²',money(t.obraPerSqm)+'/m²']].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+  const pF=[['architectural','Projeto arquitetônico'],['structural','Projeto estrutural'],['electrical','Projeto elétrico'],['hydrosanitary','Projeto hidrossanitário'],['foundationCompat','Fundações e complementares']];
+  const aF=[['engineerResponsible','Engenheiro responsável'],['siteManagement','Administração da obra'],['technicalVisits','Visitas e medições']];
+  const mk=(k,l)=>'<div class="field"><label>'+l+' (R$)</label><input type="number" step="0.01" value="'+(num(state.technicalBase?.[k]??state.technical?.[k])*tf).toFixed(2)+'" onchange="updateTech(\''+k+'\',this.value)"></div>';
+  document.getElementById('projectServiceFields').innerHTML=pF.map(x=>mk(...x)).join('');
+  document.getElementById('engineeringAdminFields').innerHTML=aF.map(x=>mk(...x)).join('');
+  document.getElementById('projectServiceTotal').textContent=money(t.projects);
+  document.getElementById('engineeringAdminTotal').textContent=money(t.engineering);
+  document.getElementById('technicalGrandTotal').textContent=money(t.technical);
+  document.getElementById('indirectBody').innerHTML=(state.indirect||[]).map((x,i)=>'<tr><td><input value="'+esc(x.name)+'" onchange="state.indirect['+i+'].name=this.value;saveData()"></td><td><input value="'+esc(x.group)+'" onchange="state.indirect['+i+'].group=this.value;saveData()"></td><td class="right"><input type="number" value="'+x.value+'" onchange="state.indirect['+i+'].value=num(this.value);saveData();renderAll()"></td><td><input value="'+esc(x.note)+'" onchange="state.indirect['+i+'].note=this.value;saveData()"></td><td class="right no-print"><button type="button" class="btn small" onclick="state.indirect.splice('+i+',1);saveData();renderAll()">×</button></td></tr>').join('');
+}
+function updateTech(k,v){const f=Math.max(0.0001,num(state.project.area)/100);state.technical[k]=num(v);state.technicalBase[k]=num(v)/f;saveData();renderAll();}
+function addIndirect(){state.indirect.push({name:'Nova despesa',group:'Outros',value:0,note:''});saveData();renderAll();}
+
+function renderViability(){
+  const t=totals(),v=state.viability;
+  document.getElementById('vVgv').textContent=money(t.vgv);document.getElementById('vCost').textContent=money(t.global);
+  const vp=document.getElementById('vProfit');vp.textContent=money(t.profit);vp.className='kpi-value money '+(t.profit>=0?'good':'bad');
+  document.getElementById('vRoi').textContent=pct(t.roi);
+  const netRev=t.vgv*(1-(num(v.brokerPct)+num(v.salesTaxPct))/100)-num(v.marketing)-num(v.salesAdmin);
+  const areaLabel=t.units>1?t.totalArea.toLocaleString('pt-BR')+' m² ('+t.units+' × '+t.unitArea.toLocaleString('pt-BR')+' m²)':t.totalArea.toLocaleString('pt-BR')+' m²';
+  document.getElementById('viabilitySummary').innerHTML=[['Área total construída',areaLabel],['VGV total',money(t.vgv)],['Custo global',money(t.global)],['Custo global / m²',money(t.globalPerSqm)+'/m²'],['Lucro estimado',money(t.profit)],['Margem sobre vendas',pct(t.margin)],['ROI',pct(t.roi)],['Custo global / unidade',money(t.global/Math.max(1,t.units))],['Receita líquida após venda',money(netRev)]].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+  const extra=t.global-t.sales,be=(extra+num(v.marketing)+num(v.salesAdmin))/Math.max(0.0001,1-(num(v.brokerPct)+num(v.salesTaxPct))/100),beU=be/Math.max(1,t.units);
+  document.getElementById('breakEven').innerHTML=[['Preço mínimo por unidade',money(beU)],['Preço informado',money(v.salePrice)],['Folga sobre ponto de equilíbrio',money(num(v.salePrice)-beU)],['Lucro por unidade',money(t.profit/Math.max(1,t.units))]].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+  const cds=[-0.1,-0.05,0,0.05,0.1,0.15],pds=[-0.1,-0.05,0,0.05,0.1],vr=(num(v.brokerPct)+num(v.salesTaxPct))/100,fs=num(v.marketing)+num(v.salesAdmin);
+  document.getElementById('sensHead').innerHTML='<tr><th>Obra \\ Venda</th>'+pds.map(p=>'<th class="right mono">Venda '+(p>0?'+':'')+Math.round(p*100)+'%</th>').join('')+'</tr>';
+  document.getElementById('sensBody').innerHTML=cds.map(c=>'<tr><td class="mono"><b>Obra '+(c>0?'+':'')+Math.round(c*100)+'%</b></td>'+pds.map(p=>{const aV=t.vgv*(1+p),aO=t.obra*(1+c),aG=aO+t.ind+t.land+aV*vr+fs+num(v.otherBusiness),pr=aV-aG;return '<td class="right mono '+(pr>=0?'good':'bad')+'">'+money(pr)+'</td>';}).join('')+'</tr>').join('');
+}
+
+function renderParameters(){
+  const t=totals(),dSqm=t.directPerSqm,bSqm=t.obraPerSqm,sD=(dSqm-2005.57)/2005.57*100;
+  document.getElementById('sinapiBenchmarks').innerHTML=[['SINAPI nacional Outubro/2026',money(2005.57)+'/m²'],['Seu orçamento direto / m²',money(dSqm)+'/m² ('+(sD>=0?'+':'')+sD.toFixed(1)+'%)']].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+  const cub=num(state.parameters.cubValuePerSqm),cD=cub>0?(dSqm-cub)/cub*100:null,cB=cub>0?(bSqm-cub)/cub*100:null;
+  document.getElementById('cubBenchmarks').innerHTML=[['CUB '+state.parameters.cubProjectType+' ('+state.parameters.state+')',money(cub)+'/m²'],['Direto vs. CUB',cD===null?'—':(cD>=0?'+':'')+cD.toFixed(1)+'% ('+(dSqm/cub).toFixed(2)+'× CUB)'],['Obra com BDI vs. CUB',cB===null?'—':(cB>=0?'+':'')+cB.toFixed(1)+'% ('+(bSqm/cub).toFixed(2)+'× CUB)']].map(x=>'<div class="sumline"><span>'+x[0]+'</span><strong class="mono">'+x[1]+'</strong></div>').join('');
+}
+
+function updateProject(){
+  state.project.name=document.getElementById('projectName').value;
+  state.project.location=document.getElementById('location').value;
+  const na=num(document.getElementById('area').value);
+  if(na>0){const cf=(num(state.project.area)||100)/100;state.items.forEach(it=>{if(it.baseQty==null)it.baseQty=cf>0?num(it.qty)/cf:num(it.qty);const u=String(it.unit||'').toLowerCase().trim();if(!['vb','verba','verba global'].includes(u))it.qty=+(num(it.baseQty)*(na/100)).toFixed(3);});state.project.area=na;}
+  const om=Math.max(1,num(state.project.months)||10),nm=Math.max(1,Math.floor(num(document.getElementById('months').value)||10));
+  if(nm!==om)buildSchedule(nm);
+  state.project.months=nm;saveData();renderAll();
+}
+function updateViability(){['salePrice','units','brokerPct','salesTaxPct','marketing','salesAdmin','land','landFees','landSwap','otherBusiness'].forEach(k=>{state.viability[k]=num(document.getElementById(k).value);});state.viability.units=Math.max(1,Math.floor(num(state.viability.units)||1));saveData();renderAll();}
+function updateParam(k,v){if(k==='standard')state.project.standard=v;else state.parameters[k]=k==='cubValuePerSqm'?num(v):v;saveData();renderAll();}
+
+function saveData(show){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));if(show)toast('Projeto salvo neste navegador.');}catch(e){if(show)toast('Erro ao salvar no navegador.');}}
+function exportJSON(){const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='APS_ORCAMENTO_PRO_backup.json';a.click();URL.revokeObjectURL(a.href);}
+function importJSON(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.items||!d.project)throw 0;state=d;saveData();renderAll();toast('Dados importados.');}catch(_){toast('Arquivo JSON inválido.');}};r.readAsText(f);e.target.value='';}
+function downloadPriceTemplate(){const rows=[['descricao','codigo_sinapi','unidade','preco_sinapi','preco_mercado'],...state.items.map(x=>[x.desc,'',x.unit,x.sinapi,x.market])];dl('APS_modelo_precos.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');}
+function exportAnalyticalCSV(){const u=unitMult(),rows=[['etapa','descricao','tipo','unidade','quantidade_total','preco_sinapi','preco_mercado','preco_adotado','total'],...state.items.map(x=>[x.stage,x.desc,x.type,x.unit,(num(x.qty)*u).toFixed(3),x.sinapi,x.market,adopted(x),(num(x.qty)*u*adopted(x)).toFixed(2)])];dl('APS_orcamento_analitico.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8');}
+function dl(n,c,t){const b=new Blob(['\ufeff'+c],{type:t}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();URL.revokeObjectURL(a.href);}
+function importPrices(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const lines=r.result.split(/\r?\n/).filter(Boolean),sep=lines[0].includes(';')?';':',',p=s=>s.split(sep).map(x=>x.replace(/^"|"$/g,'').replaceAll('""','"')),h=p(lines.shift()).map(x=>x.toLowerCase().trim()),di=h.findIndex(x=>x.includes('descr')),si=h.findIndex(x=>x.includes('sinapi')),mi=h.findIndex(x=>x.includes('mercado'));let c=0;lines.forEach(l=>{const a=p(l),d=(a[di]||'').toLowerCase().trim(),it=state.items.find(x=>x.desc.toLowerCase().trim()===d);if(it){if(si>=0&&a[si])it.sinapi=num(a[si].replace(',','.'));if(mi>=0&&a[mi])it.market=num(a[mi].replace(',','.'));c++;}});saveData();renderAll();toast(c+' item(ns) atualizado(s).');};r.readAsText(f,'UTF-8');e.target.value='';}
+function resetData(){state=JSON.parse(JSON.stringify(EMBEDDED_STATE));saveData();renderAll();toast('Dados restaurados para o estado inicial deste arquivo.');}
+
+const TITLES={dashboard:'Visão geral do empreendimento',orcamento:'Orçamento analítico','curva-abc':'Curva ABC de insumos e etapas',cronograma:'Cronograma físico-financeiro',resumo:'Resumo do empreendimento',bdi:'BDI e custos indiretos',viabilidade:'Viabilidade e comercialização',parametros:'Parâmetros e referências de preços'};
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.content').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');
+  document.getElementById('pageTitle').textContent=TITLES[b.dataset.tab];
+  document.getElementById('crumbTab').textContent=TITLES[b.dataset.tab];
+}));
+
+if(currentUser){openApp();}
+</script>
+</body>
+</html>
